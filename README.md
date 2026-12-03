@@ -9,7 +9,7 @@ The tests run against a local Infinity Search instance at `http://127.0.0.1:5000
 Install the following tools:
 
 - [Git](https://git-scm.com/)
-- Python 3.7 or newer
+- Python 3.7
 - [Node.js LTS](https://nodejs.org/) and npm
 
 Verify the installations:
