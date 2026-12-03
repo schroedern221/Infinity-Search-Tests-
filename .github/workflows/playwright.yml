@@ -14,39 +14,50 @@ on:
 
 jobs:
   playwright-tests:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
 
     steps:
-      # Checkout your Playwright tests
+      # Checkout your Playwright test repository
       - name: Checkout Test Repository
         uses: actions/checkout@v4
 
-      # Clone the actual Infinity Search application
+      # Clone Infinity Search from GitLab
       - name: Checkout Infinity Search
         run: |
           git clone https://gitlab.com/infinitysearch/infinity-search.git infinity-search
 
-      # Install Python
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.7'
-
-      # Install application dependencies
-      - name: Install Python Dependencies
+      # Build Infinity Search using Python 3.7 Docker image
+      - name: Build Infinity Search Docker Image
         working-directory: infinity-search
         run: |
-          python -m pip install --upgrade "pip<24"
-          pip install -r requirements.txt
+          cat > Dockerfile.ci <<'EOF'
+          FROM python:3.7-slim
+
+          WORKDIR /app
+
+          RUN python -m pip install --upgrade "pip<24"
+
+          COPY requirements.txt .
+          RUN pip install -r requirements.txt
+
+          COPY . .
+
+          EXPOSE 5000
+
+          CMD ["python", "wsgi.py"]
+          EOF
+
+          docker build -f Dockerfile.ci -t infinity-search-ci .
 
       # Start Infinity Search
       - name: Start Infinity Search
-        working-directory: infinity-search
         run: |
-          python wsgi.py > ../infinity-search.log 2>&1 &
-          echo $! > ../infinity-search.pid
+          docker run -d \
+            --name infinity-search \
+            -p 5000:5000 \
+            infinity-search-ci
 
-      # Wait for Flask to start
+      # Wait until Infinity Search is accessible
       - name: Wait for Infinity Search
         run: |
           for i in {1..30}; do
@@ -54,14 +65,16 @@ jobs:
               echo "Infinity Search is running!"
               exit 0
             fi
+
+            echo "Waiting for Infinity Search..."
             sleep 2
           done
 
-          echo "Infinity Search failed to start"
-          cat infinity-search.log
+          echo "Infinity Search failed to start!"
+          docker logs infinity-search
           exit 1
 
-      # Install Node
+      # Setup Node.js
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -79,17 +92,17 @@ jobs:
           echo "BASE_URL=http://127.0.0.1:5000" > .env
           echo "HEADLESS=true" >> .env
 
-      # Install browsers
+      # Install Playwright browsers
       - name: Install Playwright Browsers
         working-directory: playwright
         run: npx playwright install --with-deps
 
-      # Execute tests
+      # Run Playwright tests
       - name: Run Playwright Tests
         working-directory: playwright
         run: npx playwright test
 
-      # Upload reports
+      # Upload test reports and failure evidence
       - name: Upload Test Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,3 +113,8 @@ jobs:
             playwright/test-results/
             infinity-search.log
           retention-days: 7
+
+      # Capture Docker logs if anything fails
+      - name: Upload Infinity Search Logs
+        if: failure()
+        run: docker logs infinity-search
