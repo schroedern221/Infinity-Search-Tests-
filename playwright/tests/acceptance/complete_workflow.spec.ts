@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-025 Complete User Workflow', async ({ page }) => {
+test('Complete User Workflow', async ({ page }) => {
 
     // Open Infinity Search
     await page.goto('/');
