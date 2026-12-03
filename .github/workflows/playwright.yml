@@ -1,4 +1,5 @@
 
+
 name: Playwright Tests
 
 on:
@@ -17,16 +18,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout your Playwright test repository
+      # 1. Checkout Playwright test repository
       - name: Checkout Test Repository
         uses: actions/checkout@v4
 
-      # Clone Infinity Search from GitLab
+      # 2. Clone Infinity Search from GitLab
       - name: Checkout Infinity Search
         run: |
           git clone https://gitlab.com/infinitysearch/infinity-search.git infinity-search
 
-      # Build Infinity Search using Python 3.7 Docker image
+      # 3. Build Infinity Search using Python 3.7
       - name: Build Infinity Search Docker Image
         working-directory: infinity-search
         run: |
@@ -44,12 +45,12 @@ jobs:
 
           EXPOSE 5000
 
-          CMD ["python", "wsgi.py"]
+          CMD ["python", "-c", "from FlaskWithBlueprints import app; app.run(host='0.0.0.0', port=5000)"]
           EOF
 
           docker build -f Dockerfile.ci -t infinity-search-ci .
 
-      # Start Infinity Search
+      # 4. Start Infinity Search
       - name: Start Infinity Search
         run: |
           docker run -d \
@@ -57,52 +58,59 @@ jobs:
             -p 5000:5000 \
             infinity-search-ci
 
-      # Wait until Infinity Search is accessible
+      # 5. Wait for Infinity Search to become available
       - name: Wait for Infinity Search
         run: |
           for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:5000/; then
+
+            if curl -fsS http://127.0.0.1:5000/ > /dev/null; then
               echo "Infinity Search is running!"
               exit 0
+            fi
+
+            if [ "$(docker inspect -f '{{.State.Running}}' infinity-search)" != "true" ]; then
+              echo "Infinity Search container stopped unexpectedly!"
+              docker logs infinity-search
+              exit 1
             fi
 
             echo "Waiting for Infinity Search..."
             sleep 2
           done
 
-          echo "Infinity Search failed to start!"
+          echo "Infinity Search failed to respond!"
           docker logs infinity-search
           exit 1
 
-      # Setup Node.js
+      # 6. Setup Node.js
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # Install Playwright dependencies
+      # 7. Install Playwright dependencies
       - name: Install Node Dependencies
         working-directory: playwright
         run: npm ci
 
-      # Create environment file
+      # 8. Create environment file
       - name: Create Environment File
         working-directory: playwright
         run: |
           echo "BASE_URL=http://127.0.0.1:5000" > .env
           echo "HEADLESS=true" >> .env
 
-      # Install Playwright browsers
+      # 9. Install Playwright browsers
       - name: Install Playwright Browsers
         working-directory: playwright
         run: npx playwright install --with-deps
 
-      # Run Playwright tests
+      # 10. Run Playwright tests
       - name: Run Playwright Tests
         working-directory: playwright
         run: npx playwright test
 
-      # Upload test reports and failure evidence
+      # 11. Upload Playwright reports and failure evidence
       - name: Upload Test Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -111,10 +119,17 @@ jobs:
           path: |
             playwright/playwright-report/
             playwright/test-results/
-            infinity-search.log
           retention-days: 7
 
-      # Capture Docker logs if anything fails
-      - name: Upload Infinity Search Logs
+      # 12. Display application logs if the workflow fails
+      - name: Display Infinity Search Logs
         if: failure()
-        run: docker logs infinity-search
+        run: |
+          docker logs infinity-search || true
+
+      # 13. Clean up Docker container
+      - name: Cleanup Infinity Search
+        if: always()
+        run: |
+          docker stop infinity-search || true
+          docker rm infinity-search || true
