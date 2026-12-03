@@ -43,7 +43,20 @@ jobs:
           grep -R -n "import config\|subscription_key\|endpoint" . \
             --include="*.py" || true
 
-      # 4. Build Infinity Search Docker Image
+      # 4. Display MongoDB Configuration Usage
+      - name: Display MongoDB Configuration Usage
+        working-directory: infinity-search
+        run: |
+          echo "===== send_feedback.py ====="
+          cat MainApplication/send_feedback.py
+
+          echo "===== Infinity.py ====="
+          cat SearchEngines/Infinity/Infinity.py
+
+          echo "===== news.py ====="
+          cat SearchEngines/Infinity/news.py
+
+      # 5. Build Infinity Search Docker Image
       - name: Build Infinity Search Docker Image
         working-directory: infinity-search
         run: |
@@ -66,7 +79,7 @@ jobs:
 
           docker build -f Dockerfile.ci -t infinity-search-ci .
 
-      # 5. Start Infinity Search
+      # 6. Start Infinity Search
       - name: Start Infinity Search
         run: |
           docker run -d \
@@ -74,7 +87,7 @@ jobs:
             -p 5000:5000 \
             infinity-search-ci
 
-      # 6. Wait for Infinity Search to become available
+      # 7. Wait for Infinity Search to become available
       - name: Wait for Infinity Search
         run: |
           for i in {1..30}; do
@@ -98,35 +111,35 @@ jobs:
           docker logs infinity-search
           exit 1
 
-      # 7. Setup Node.js
+      # 8. Setup Node.js
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # 8. Install Playwright dependencies
+      # 9. Install Playwright dependencies
       - name: Install Node Dependencies
         working-directory: playwright
         run: npm ci
 
-      # 9. Create environment file
+      # 10. Create environment file
       - name: Create Environment File
         working-directory: playwright
         run: |
           echo "BASE_URL=http://127.0.0.1:5000" > .env
           echo "HEADLESS=true" >> .env
 
-      # 10. Install Playwright browsers
+      # 11. Install Playwright browsers
       - name: Install Playwright Browsers
         working-directory: playwright
         run: npx playwright install --with-deps
 
-      # 11. Run Playwright tests
+      # 12. Run Playwright tests
       - name: Run Playwright Tests
         working-directory: playwright
         run: npx playwright test
 
-      # 12. Upload Playwright reports and failure evidence
+      # 13. Upload Playwright reports and failure evidence
       - name: Upload Test Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -137,13 +150,13 @@ jobs:
             playwright/test-results/
           retention-days: 7
 
-      # 13. Display application logs if the workflow fails
+      # 14. Display application logs if the workflow fails
       - name: Display Infinity Search Logs
         if: failure()
         run: |
           docker logs infinity-search || true
 
-      # 14. Clean up Docker container
+      # 15. Clean up Docker container
       - name: Cleanup Infinity Search
         if: always()
         run: |
