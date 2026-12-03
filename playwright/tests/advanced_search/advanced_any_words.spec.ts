@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-019 Any Of These Words', async ({ page }) => {
+test('Any Of These Words', async ({ page }) => {
 
     // Initial search so Advanced Search appears
     await page.goto('/');

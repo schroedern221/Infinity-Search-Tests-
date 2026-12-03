@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-022 Multiword Search Query', async ({ page }) => {
+test('Multiword Search Query', async ({ page }) => {
 
     await page.goto('/');
 

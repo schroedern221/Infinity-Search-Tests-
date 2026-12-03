@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-008 Video Search Integration', async ({ page }) => {
+test('Video Search Integration', async ({ page }) => {
 
     await page.goto('/');
 

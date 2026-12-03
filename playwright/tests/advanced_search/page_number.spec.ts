@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-024 Page Number Parameter', async ({ page }) => {
+test('Page Number Parameter', async ({ page }) => {
 
     // Initial search
     await page.goto('/');

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-015 Apply Custom CSS', async ({ page }) => {
+test('Apply Custom CSS', async ({ page }) => {
 
     await page.goto('/');
 

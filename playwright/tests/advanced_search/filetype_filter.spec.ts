@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-023 Filetype Filter', async ({ page }) => {
+test('Filetype Filter', async ({ page }) => {
 
     // Initial search
     await page.goto('/');

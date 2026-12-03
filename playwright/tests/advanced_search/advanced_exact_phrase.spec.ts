@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-018 Exact Phrase Search', async ({ page }) => {
+test('Exact Phrase Search', async ({ page }) => {
 
     // Navigate to home page
     await page.goto('/');

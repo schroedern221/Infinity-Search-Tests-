@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-021 Empty Search Query', async ({ page }) => {
+test('Empty Search Query', async ({ page }) => {
 
     await page.goto('/');
 

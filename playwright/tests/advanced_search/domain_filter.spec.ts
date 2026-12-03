@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('TS-022 Domain Filter', async ({ page }) => {
+test('Domain Filter', async ({ page }) => {
 
     // Initial search so Advanced Search becomes available
     await page.goto('/');
