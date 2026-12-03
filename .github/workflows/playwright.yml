@@ -72,6 +72,13 @@ jobs:
 
           COPY . .
 
+          # Create temporary configuration for CI UI testing
+          RUN printf '%s\n' \
+              'subscription_key = "CI-placeholder-key"' \
+              'endpoint = "https://api.bing.microsoft.com/"' \
+              'mongodb_endpoint = "mongodb://127.0.0.1:27017"' \
+              > config.py
+
           EXPOSE 5000
 
           CMD ["python", "-c", "from FlaskWithBlueprints import app; app.run(host='0.0.0.0', port=5000)"]
