@@ -26,6 +26,14 @@ jobs:
         run: |
           git clone https://gitlab.com/infinitysearch/infinity-search.git infinity-search
 
+      - name: Check selectors
+        working-directory: infinity-search
+        run: |
+          for s in search_query id-theme-image logo_img_result advanced_search_button group-words-2 toplink; do
+            echo "== $s =="; grep -rn "$s" templates static --include="*.html" --include="*.js" | head -3 || true
+          done
+          echo "== searchbox input =="; grep -rn 'type="search"\|Search for anything' templates | head
+
       - name: Stub InfinityAnalytics
         working-directory: infinity-search
         run: |
@@ -39,6 +47,8 @@ jobs:
                   return None
               return _noop
           PY
+
+
 
       # 3. Inspect Infinity Search files
       - name: Inspect Infinity Search Files
