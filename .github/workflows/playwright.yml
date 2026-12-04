@@ -26,6 +26,14 @@ jobs:
         run: |
           git clone https://gitlab.com/infinitysearch/infinity-search.git infinity-search
 
+      - name: Check InfinityAnalytics
+        working-directory: infinity-search
+        run: |
+          find . -iname "*analytics*"
+          cat .gitmodules 2>/dev/null || echo "no submodules"
+          cat .dockerignore 2>/dev/null || echo "no .dockerignore"
+          cat .gitignore | grep -i analytics || true
+
       # 3. Inspect Infinity Search files
       - name: Inspect Infinity Search Files
         working-directory: infinity-search
