@@ -26,13 +26,19 @@ jobs:
         run: |
           git clone https://gitlab.com/infinitysearch/infinity-search.git infinity-search
 
-      - name: Check InfinityAnalytics
+      - name: Stub InfinityAnalytics
         working-directory: infinity-search
         run: |
-          find . -iname "*analytics*"
-          cat .gitmodules 2>/dev/null || echo "no submodules"
-          cat .dockerignore 2>/dev/null || echo "no .dockerignore"
-          cat .gitignore | grep -i analytics || true
+          mkdir -p InfinityAnalytics
+          touch InfinityAnalytics/__init__.py
+          cat > InfinityAnalytics/InfinityAnalytics.py <<'PY'
+          def __getattr__(name):
+              if name.startswith("__"):
+                  raise AttributeError(name)
+              def _noop(*args, **kwargs):
+                  return None
+              return _noop
+          PY
 
       # 3. Inspect Infinity Search files
       - name: Inspect Infinity Search Files
