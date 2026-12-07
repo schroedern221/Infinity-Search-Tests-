@@ -151,6 +151,4 @@ playwright/
 
 ## Continuous integration
 
-The GitHub Actions workflow builds and starts Infinity Search in Docker, creates a temporary test configuration, installs Playwright, and runs the complete test suite on pushes and pull requests to `main`.
-
-The workflow uploads test reports and failure evidence as artifacts. You can also trigger it manually from the **Actions** tab using **Run workflow**.
+WIP trouble getting the server to run
