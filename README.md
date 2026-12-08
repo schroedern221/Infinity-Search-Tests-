@@ -148,7 +148,3 @@ playwright/
 ├── playwright.config.ts   Playwright configuration
 └── package.json           npm scripts and dependencies
 ```
-
-## Continuous integration
-
-WIP trouble getting the server to run
